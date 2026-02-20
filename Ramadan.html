@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রমজান ক্যালেন্ডার ২০২৬ | Bangladesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&family=Noto+Sans+Bengali:wght@300;400;500;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night:#0a0f1a;--deep:#0f1829;--mid:#162035;--card:#1a2540;
+  --border:rgba(180,150,80,0.2);--gold:#c9a84c;--gold-light:#e8c97a;--gold-glow:rgba(201,168,76,0.22);
+  --emerald:#2ecc71;--emerald-dim:rgba(46,204,113,0.12);
+  --blue:#5b9cf6;--blue-dim:rgba(91,156,246,0.12);
+  --rose:#e07b8a;--rose-dim:rgba(224,123,138,0.12);
+  --text:#f0e8d8;--text-muted:#8a9bbf;--moon:#fde8a0;
+  --r:18px;--rs:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans Bengali',sans-serif;background:var(--night);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* stars */
+#sf{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite alternate;opacity:var(--o)}
+@keyframes twinkle{to{opacity:calc(var(--o)*0.15)}}
+.moon-bg{position:fixed;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;box-shadow:inset -40px 10px 0 var(--moon);opacity:0.07;z-index:0;pointer-events:none}
+
+/* pages */
+.page{position:relative;z-index:1;display:none}
+.page.active{display:block}
+
+/* loading */
+.ld{position:fixed;inset:0;background:var(--night);display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .5s}
+.ld.gone{opacity:0;pointer-events:none}
+.ld-inner{text-align:center;font-family:'Noto Serif Bengali',serif;color:var(--gold)}
+.ld-moon{font-size:3rem;display:block;margin-bottom:14px;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* toast */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);border-radius:50px;padding:11px 22px;font-size:.84rem;color:var(--text);opacity:0;transition:all .3s;z-index:200;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── TOP NAV ── */
+.topnav{background:rgba(10,15,26,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Noto Serif Bengali',serif;font-size:1.05rem;color:var(--gold-light);cursor:pointer;display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:7px}
+.nbtn{background:none;border:1px solid var(--border);border-radius:50px;padding:7px 14px;color:var(--text-muted);cursor:pointer;font-family:'Noto Sans Bengali',sans-serif;font-size:.78rem;transition:all .2s;display:flex;align-items:center;gap:6px}
+.nbtn:hover,.nbtn.hi{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+@media(max-width:480px){.nbtn .nl{display:none}}
+
+/* ── HOME ── */
+.shdr{text-align:center;padding:48px 20px 26px}
+.shdr::before{content:'﷽';display:block;font-family:'Amiri',serif;font-size:2rem;color:var(--gold);margin-bottom:14px;text-shadow:0 0 30px var(--gold-glow);animation:up 1s ease both}
+.shdr h1{font-family:'Noto Serif Bengali',serif;font-size:clamp(1.5rem,5vw,2.6rem);font-weight:700;color:var(--gold-light);animation:up 1s .1s ease both}
+.shdr p{color:var(--text-muted);margin-top:7px;font-size:.88rem;animation:up 1s .2s ease both}
+.divider{display:flex;align-items:center;gap:14px;max-width:380px;margin:16px auto;animation:up 1s .3s ease both}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.divider span{color:var(--gold);font-size:.95rem}
+
+/* feature pills */
+.fpills{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:680px;margin:0 auto 28px;padding:0 18px;animation:up 1s .35s ease both}
+.fpill{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:50px;padding:9px 18px;font-size:.82rem;color:var(--text-muted);cursor:pointer;transition:all .2s}
+.fpill:hover{border-color:var(--gold);color:var(--gold-light);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+
+/* search */
+.sw{max-width:490px;margin:0 auto 28px;padding:0 18px;animation:up 1s .4s ease both}
+.si{width:100%;background:var(--card);border:1px solid var(--border);border-radius:50px;padding:13px 22px 13px 48px;color:var(--text);font-family:'Noto Sans Bengali',sans-serif;font-size:.97rem;outline:none;transition:border-color .3s,box-shadow .3s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a9bbf' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:17px center}
+.si:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.si::placeholder{color:var(--text-muted)}
+
+/* district grid */
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-width:1080px;margin:0 auto;padding:0 18px 60px}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 10px;text-align:center;cursor:pointer;transition:all .25s;animation:up .6s ease both;position:relative;overflow:hidden}
+.dc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold-glow),transparent);opacity:0;transition:opacity .3s}
+.dc:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.4),0 0 18px var(--gold-glow)}
+.dc:hover::before{opacity:1}
+.dbn{font-family:'Noto Serif Bengali',serif;font-size:1rem;font-weight:600;color:var(--gold-light);position:relative}
+.den{font-size:.68rem;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;position:relative}
+.nores{text-align:center;color:var(--text-muted);padding:40px;grid-column:1/-1;display:none}
+.nores.on{display:block}
+
+/* ── DASHBOARD ── */
+.bbtn{background:none;border:1px solid var(--border);color:var(--text-muted);cursor:pointer;padding:7px 13px;border-radius:50px;font-family:'Noto Sans Bengali',sans-serif;font-size:.8rem;transition:all .2s;white-space:nowrap}
+.bbtn:hover{border-color:var(--gold);color:var(--gold)}
+
+.dbody{max-width:880px;margin:0 auto;padding:28px 16px 80px;display:grid;gap:18px}
+
+/* countdown */
+.cthero{background:linear-gradient(135deg,#0d2240,#162035,#0a1a30);border:1px solid var(--border);border-radius:var(--r);padding:34px 18px;text-align:center;position:relative;overflow:hidden}
+.cthero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at center,rgba(201,168,76,.05),transparent 60%);pointer-events:none}
+.ctlbl{font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.14em;margin-bottom:16px}
+.ctlbl.il{color:var(--emerald)}.ctlbl.sl{color:var(--blue)}
+.ctrow{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:16px}
+.ctblk{display:flex;flex-direction:column;align-items:center}
+.ctn{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,9vw,4.8rem);font-weight:900;color:var(--gold-light);line-height:1;text-shadow:0 0 40px var(--gold-glow);min-width:1.8ch;text-align:center}
+.ctu{font-size:.66rem;color:var(--text-muted);margin-top:4px;letter-spacing:.1em}
+.sep{font-size:3rem;color:var(--gold);opacity:.4;margin-bottom:16px;animation:blink 1s ease infinite}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:.1}}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:50px;font-size:.8rem}
+.badge.ib{background:var(--emerald-dim);border:1px solid rgba(46,204,113,.3);color:var(--emerald)}
+.badge.sb{background:var(--blue-dim);border:1px solid rgba(91,156,246,.3);color:var(--blue)}
+.bdot{width:7px;height:7px;border-radius:50%;animation:pd 1.5s ease infinite}
+.ib .bdot{background:var(--emerald)}.sb .bdot{background:var(--blue)}
+@keyframes pd{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+
+/* timings */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.tc{border-radius:var(--r);padding:24px 16px;text-align:center;border:1px solid}
+.tc.s{background:linear-gradient(135deg,rgba(91,156,246,.08),rgba(91,156,246,.02));border-color:rgba(91,156,246,.2)}
+.tc.i{background:linear-gradient(135deg,rgba(46,204,113,.1),rgba(46,204,113,.02));border-color:rgba(46,204,113,.2)}
+.ticon{font-size:1.7rem;margin-bottom:7px}
+.tname{font-family:'Noto Serif Bengali',serif;font-size:.87rem;color:var(--text-muted);margin-bottom:7px}
+.ttime{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700}
+.tc.s .ttime{color:var(--blue)}.tc.i .ttime{color:var(--emerald)}
+.tsub{font-size:.7rem;color:var(--text-muted);margin-top:3px}
+
+/* health tip */
+.htcard{background:linear-gradient(135deg,rgba(224,123,138,.08),rgba(224,123,138,.02));border:1px solid rgba(224,123,138,.2);border-radius:var(--r);padding:20px 24px;display:flex;align-items:flex-start;gap:14px}
+.htico{font-size:1.7rem;flex-shrink:0;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--rose-dim);border-radius:12px;border:1px solid rgba(224,123,138,.2)}
+.hlbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--rose);margin-bottom:5px}
+.htxt{font-family:'Noto Serif Bengali',serif;font-size:.96rem;line-height:1.8}
+
+/* hadith */
+.hbox{background:linear-gradient(135deg,rgba(46,204,113,.08),rgba(46,204,113,.02));border:1px solid rgba(46,204,113,.2);border-radius:var(--r);padding:26px;position:relative;overflow:hidden}
+.hbox::before{content:'"';position:absolute;top:-20px;left:18px;font-size:8rem;color:rgba(46,204,113,.05);font-family:'Amiri',serif;line-height:1;pointer-events:none}
+.slbl{display:flex;align-items:center;gap:9px;font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--emerald);margin-bottom:16px}
+.slbl::after{content:'';flex:1;height:1px;background:rgba(46,204,113,.2)}
+.harab{font-family:'Amiri',serif;font-size:1.35rem;color:var(--gold-light);text-align:right;direction:rtl;line-height:2.1;margin-bottom:16px;padding:14px;background:rgba(0,0,0,.2);border-radius:10px;border-right:3px solid var(--gold)}
+.hbn{font-family:'Noto Serif Bengali',serif;font-size:.97rem;line-height:1.9;margin-bottom:9px}
+.href{font-size:.76rem;color:var(--emerald);font-style:italic}
+.hnav{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid rgba(46,204,113,.12)}
+.hnbtn{background:none;border:1px solid rgba(46,204,113,.3);color:var(--emerald);border-radius:50px;padding:5px 13px;cursor:pointer;font-size:.76rem;font-family:'Noto Sans Bengali',sans-serif;transition:all .2s}
+.hnbtn:hover{background:var(--emerald-dim)}
+.hctr{font-size:.73rem;color:var(--text-muted)}
+
+/* sunnah */
+.sncard{background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.02));border:1px solid var(--border);border-radius:var(--r);padding:22px;display:flex;align-items:flex-start;gap:16px}
+.snicon{width:50px;height:50px;background:var(--gold-glow);border:1px solid rgba(201,168,76,.35);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.snlbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:6px}
+.sntxt{font-family:'Noto Serif Bengali',serif;font-size:.97rem;line-height:1.8}
+.snsub{font-size:.76rem;color:var(--text-muted);margin-top:5px}
+
+/* weekly */
+.wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+@media(max-width:560px){.wgrid{grid-template-columns:repeat(4,1fr)}}
+.wd{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 5px;text-align:center;font-size:.7rem}
+.wd.today{background:var(--gold-glow);border-color:var(--gold)}
+.wdn{color:var(--text-muted);margin-bottom:5px}.wd.today .wdn{color:var(--gold)}
+.wi{color:var(--emerald);font-size:.75rem;margin:2px 0}.ws{color:var(--blue);font-size:.75rem}
+
+/* ── PAGE HEADER ── */
+.phdr{padding:36px 18px 18px;text-align:center}
+.phdr .phi{font-size:1.4rem;margin-bottom:8px}
+.phdr h2{font-family:'Noto Serif Bengali',serif;font-size:1.7rem;color:var(--gold-light)}
+.phdr p{color:var(--text-muted);margin-top:7px;font-size:.88rem}
+.pbody{max-width:880px;margin:0 auto;padding:0 16px 80px}
+
+/* ── CAT FILTERS ── */
+.cats{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px}
+.cbtn{background:var(--card);border:1px solid var(--border);border-radius:50px;padding:7px 16px;color:var(--text-muted);cursor:pointer;font-family:'Noto Sans Bengali',sans-serif;font-size:.8rem;transition:all .2s}
+.cbtn:hover,.cbtn.on{background:var(--gold-glow);border-color:var(--gold);color:var(--gold-light)}
+
+/* ── DU'A ── */
+.dua-list{display:grid;gap:14px}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px;transition:border-color .2s}
+.dcard:hover{border-color:var(--gold)}
+.dtitle{font-family:'Noto Serif Bengali',serif;font-size:.92rem;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dcattag{font-size:.66rem;background:var(--gold-glow);border:1px solid var(--border);border-radius:50px;padding:3px 9px;color:var(--gold);font-family:'Noto Sans Bengali',sans-serif}
+.darb{font-family:'Amiri',serif;font-size:1.35rem;color:var(--gold-light);text-align:right;direction:rtl;line-height:2.1;margin-bottom:13px;padding:13px 15px;background:rgba(0,0,0,.2);border-radius:9px;border-right:3px solid var(--gold)}
+.dtrans{font-size:.86rem;color:var(--blue);line-height:1.8;margin-bottom:9px;font-style:italic;padding:9px 13px;background:var(--blue-dim);border-radius:8px}
+.dmean{font-family:'Noto Serif Bengali',serif;font-size:.92rem;line-height:1.85;padding:9px 13px;background:rgba(255,255,255,.03);border-radius:8px}
+.playbtn{background:none;border:1px solid rgba(91,156,246,.3);color:var(--blue);border-radius:50px;padding:6px 13px;cursor:pointer;font-size:.76rem;font-family:'Noto Sans Bengali',sans-serif;margin-top:11px;display:inline-flex;align-items:center;gap:5px;transition:all .2s}
+.playbtn:hover{background:var(--blue-dim)}
+
+/* ── HEALTH ── */
+.hlist{display:grid;gap:11px}
+.hi{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:16px 18px;display:flex;align-items:flex-start;gap:12px;transition:border-color .2s}
+.hi:hover{border-color:rgba(224,123,138,.3)}
+.hinum{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--rose);opacity:.35;flex-shrink:0;width:34px;text-align:center}
+.hitxt{font-family:'Noto Serif Bengali',serif;font-size:.93rem;line-height:1.8}
+.hitags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.htag{font-size:.63rem;padding:2px 9px;border-radius:50px;letter-spacing:.07em}
+.htag.sehri{background:rgba(91,156,246,.1);border:1px solid rgba(91,156,246,.2);color:var(--blue)}
+.htag.iftar{background:var(--emerald-dim);border:1px solid rgba(46,204,113,.2);color:var(--emerald)}
+.htag.general{background:var(--gold-glow);border:1px solid rgba(201,168,76,.2);color:var(--gold)}
+.lmbtn{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text-muted);padding:13px;border-radius:var(--rs);cursor:pointer;font-family:'Noto Sans Bengali',sans-serif;margin-top:14px;transition:all .2s}
+.lmbtn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── ZAKAT ── */
+.zwrap{max-width:680px;margin:0 auto;padding:0 16px 80px}
+.nisab-banner{background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.25);border-radius:var(--r);padding:17px 20px;margin-bottom:24px;display:flex;align-items:center;gap:13px}
+.nbi{font-size:1.9rem}
+.nbinfo h3{font-family:'Noto Serif Bengali',serif;font-size:.92rem;color:var(--gold-light);margin-bottom:4px}
+.nbinfo p{font-size:.79rem;color:var(--text-muted);line-height:1.6}
+.nv{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold);font-weight:700}
+.zsec{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:14px}
+.zst{font-family:'Noto Serif Bengali',serif;font-size:.97rem;color:var(--gold-light);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.zst.ded{color:var(--rose)}
+.frow{margin-bottom:12px}
+.flbl{font-family:'Noto Serif Bengali',serif;font-size:.88rem;margin-bottom:5px}
+.fhint{font-size:.69rem;color:var(--text-muted);margin-top:2px}
+.finp{width:100%;background:var(--mid);border:1px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'Noto Sans Bengali',sans-serif;font-size:.93rem;outline:none;transition:border-color .2s}
+.finp:focus{border-color:var(--gold)}
+.zcbtn{width:100%;background:linear-gradient(135deg,#27ae60,#1a9954);border:none;color:white;padding:14px;border-radius:var(--rs);cursor:pointer;font-family:'Noto Serif Bengali',serif;font-size:.97rem;margin-top:10px;transition:all .2s;box-shadow:0 4px 20px rgba(46,204,113,.2)}
+.zcbtn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(46,204,113,.3)}
+.zrbtn{background:none;border:1px solid var(--border);color:var(--text-muted);padding:10px;border-radius:var(--rs);cursor:pointer;font-family:'Noto Sans Bengali',sans-serif;font-size:.83rem;width:100%;margin-top:7px;transition:all .2s}
+.zrbtn:hover{border-color:var(--rose);color:var(--rose)}
+.zres{background:linear-gradient(135deg,rgba(46,204,113,.12),rgba(46,204,113,.03));border:1px solid rgba(46,204,113,.25);border-radius:var(--r);padding:26px;text-align:center;margin-top:8px;display:none}
+.zres.on{display:block}
+.zrl{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:var(--emerald);margin-bottom:7px}
+.zamt{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--emerald);text-shadow:0 0 28px rgba(46,204,113,.3)}
+.znote{font-size:.8rem;color:var(--text-muted);margin-top:8px}
+.bklist{margin-top:18px;text-align:left}
+.bkrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.86rem}
+.bkrow.tot{font-weight:700;color:var(--emerald);border-bottom:none;padding-top:11px}
+.bkrow.ded{color:var(--rose)}
+.bkl{color:var(--text-muted)}.bkv{font-family:'Playfair Display',serif}
+
+@media(max-width:480px){.tgrid{grid-template-columns:1fr}.sncard{flex-direction:column}}
+
+/* ── DISTRICT SUBNAV ── */
+.district-subnav{
+  background:rgba(10,15,26,0.96);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  min-height:54px;
+}
+.snav-back{
+  background:none;
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  cursor:pointer;
+  padding:6px 13px;
+  border-radius:50px;
+  font-family:'Noto Sans Bengali',sans-serif;
+  font-size:.78rem;
+  transition:all .2s;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.snav-back:hover{border-color:var(--gold);color:var(--gold)}
+.snav-district-info{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+}
+.snav-district-name{
+  font-family:'Noto Serif Bengali',serif;
+  font-size:1rem;
+  color:var(--gold-light);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.snav-tabs{
+  display:flex;
+  gap:2px;
+  flex-shrink:0;
+}
+.snav-tab{
+  background:none;
+  border:none;
+  border-bottom:2px solid transparent;
+  color:var(--text-muted);
+  cursor:pointer;
+  padding:14px 12px 12px;
+  font-family:'Noto Sans Bengali',sans-serif;
+  font-size:.78rem;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.snav-tab:hover{color:var(--gold-light)}
+.snav-tab.active{
+  color:var(--gold);
+  border-bottom-color:var(--gold);
+}
+@media(max-width:480px){
+  .snav-lbl{display:none}
+  .snav-tab{padding:14px 10px 12px;font-size:.9rem}
+  .snav-district-name{font-size:.88rem}
+}
+
+/* Dashboard title bar (replaces the removed dnav) */
+.dash-titlebar{
+  padding:18px 18px 0;
+  max-width:880px;
+  margin:0 auto;
+}
+</style>
+</head>
+<body>
+<div class="moon-bg"></div>
+<div id="sf"></div>
+<div class="ld" id="ld"><div class="ld-inner"><span class="ld-moon">☽</span>রমজান ক্যালেন্ডার লোড হচ্ছে...</div></div>
+<div class="toast" id="toast"></div>
+
+<!-- TOP NAV (home only) -->
+<nav class="topnav" id="topnav">
+  <div class="nav-logo" onclick="go('home')">☽ রমজান ২০২৬</div>
+  <div class="nav-links">
+    <button class="nbtn" onclick="go('dua')"><span>🤲</span><span class="nl">দু'আ</span></button>
+    <button class="nbtn" onclick="go('health')"><span>🥗</span><span class="nl">স্বাস্থ্য</span></button>
+    <button class="nbtn" onclick="go('zakat')"><span>⚖️</span><span class="nl">যাকাত</span></button>
+  </div>
+</nav>
+
+<!-- DISTRICT SUBNAV (shown only when inside a district) -->
+<nav class="district-subnav" id="district-subnav" style="display:none">
+  <button class="snav-back" onclick="go('home')">← ফিরে যান</button>
+  <div class="snav-district-info">
+    <span class="snav-district-name" id="snavDistName">—</span>
+  </div>
+  <div class="snav-tabs">
+    <button class="snav-tab" data-page="dashboard" onclick="go('dashboard')"><span>🕐</span><span class="snav-lbl">সময়সূচি</span></button>
+    <button class="snav-tab" data-page="dua" onclick="go('dua')"><span>🤲</span><span class="snav-lbl">দু'আ</span></button>
+    <button class="snav-tab" data-page="health" onclick="go('health')"><span>🥗</span><span class="snav-lbl">স্বাস্থ্য</span></button>
+    <button class="snav-tab" data-page="zakat" onclick="go('zakat')"><span>⚖️</span><span class="snav-lbl">যাকাত</span></button>
+  </div>
+</nav>
+
+<!-- ══ HOME ══ -->
+<div class="page active" id="page-home">
+  <header class="shdr">
+    <h1>রমজান ক্যালেন্ডার ২০২৬</h1>
+    <p>বাংলাদেশের ৬৪ জেলার সেহরি ও ইফতারের সময়সূচি</p>
+    <div class="divider"><span>✦</span></div>
+  </header>
+  <div class="fpills">
+    <div class="fpill" onclick="go('dua')"><span>🤲</span> দু'আ লাইব্রেরি</div>
+    <div class="fpill" onclick="go('health')"><span>🥗</span> স্বাস্থ্য টিপস</div>
+    <div class="fpill" onclick="go('zakat')"><span>⚖️</span> যাকাত ক্যালকুলেটর</div>
+  </div>
+  <div class="sw"><input type="text" class="si" id="searchInput" placeholder="জেলা খুঁজুন... (e.g. Dhaka, চট্টগ্রাম)" autocomplete="off"></div>
+  <div class="dg" id="dg"><div class="nores" id="nores">কোনো জেলা পাওয়া যায়নি</div></div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page" id="page-dashboard">
+  <!-- district title bar (no nav buttons — handled by global district-subnav) -->
+  <div class="dash-titlebar">
+    <div class="dta"><h2 id="dtitle">—</h2><p id="ddate">—</p></div>
+  </div>
+  <div class="dbody">
+    <!-- Countdown -->
+    <div class="cthero">
+      <div class="ctlbl" id="ctlbl">ইফতার পর্যন্ত বাকি</div>
+      <div class="ctrow">
+        <div class="ctblk"><div class="ctn" id="cdH">০০</div><div class="ctu">ঘণ্টা</div></div>
+        <span class="sep">:</span>
+        <div class="ctblk"><div class="ctn" id="cdM">০০</div><div class="ctu">মিনিট</div></div>
+        <span class="sep">:</span>
+        <div class="ctblk"><div class="ctn" id="cdS">০০</div><div class="ctu">সেকেন্ড</div></div>
+      </div>
+      <div class="badge ib" id="bdg"><div class="bdot"></div><span id="btxt">ইফতারের অপেক্ষায়</span></div>
+    </div>
+    <!-- Timings -->
+    <div class="tgrid">
+      <div class="tc s"><div class="ticon">🌙</div><div class="tname">সেহরির শেষ সময়</div><div class="ttime" id="sehriT">—</div><div class="tsub">Sehri ends</div></div>
+      <div class="tc i"><div class="ticon">🌅</div><div class="tname">ইফতারের সময়</div><div class="ttime" id="iftarT">—</div><div class="tsub">Iftar begins</div></div>
+    </div>
+    <!-- Health Tip -->
+    <div class="htcard"><div class="htico">💚</div><div><div class="hlbl">✦ আজকের স্বাস্থ্য টিপস</div><div class="htxt" id="dashHT">—</div></div></div>
+    <!-- Hadith -->
+    <div class="hbox">
+      <div class="slbl">✦ আজকের হাদিস</div>
+      <div class="harab" id="hArb">...</div>
+      <div class="hbn" id="hBn">—</div>
+      <div class="href" id="hRef">—</div>
+      <div class="hnav">
+        <button class="hnbtn" onclick="prevH()">← পূর্ববর্তী</button>
+        <span class="hctr" id="hCtr">১ / ৭</span>
+        <button class="hnbtn" onclick="nextH()">পরবর্তী →</button>
+      </div>
+    </div>
+    <!-- Sunnah -->
+    <div class="sncard"><div class="snicon" id="snIco">🌴</div><div><div class="snlbl">✦ আজকের সুন্নাহ</div><div class="sntxt" id="snTxt">—</div><div class="snsub" id="snSub">—</div></div></div>
+    <!-- Weekly -->
+    <div>
+      <div class="slbl" style="color:var(--gold)">✦ সাপ্তাহিক সময়সূচি</div>
+      <div class="wgrid" id="wgrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DU'A ══ -->
+<div class="page" id="page-dua">
+  <div class="phdr"><div class="phi">🤲</div><h2>দু'আ লাইব্রেরি</h2><p>রমজানের প্রয়োজনীয় দু'আ ও আযকার — আরবি, বাংলা উচ্চারণ ও অর্থসহ</p></div>
+  <div class="cats" style="padding:0 16px" id="duaCats"></div>
+  <div class="pbody"><div class="dua-list" id="duaList"></div></div>
+</div>
+
+<!-- ══ HEALTH ══ -->
+<div class="page" id="page-health">
+  <div class="phdr"><div class="phi">🥗</div><h2>স্বাস্থ্য টিপস</h2><p>রমজানে সুস্থ থাকার ২০০+ পরামর্শ</p></div>
+  <div class="pbody">
+    <div class="cats" id="hfilt">
+      <button class="cbtn on" onclick="hfilter('all',this)">সব টিপস</button>
+      <button class="cbtn" onclick="hfilter('sehri',this)">🌙 সেহরি</button>
+      <button class="cbtn" onclick="hfilter('iftar',this)">🌅 ইফতার</button>
+      <button class="cbtn" onclick="hfilter('general',this)">💧 সাধারণ</button>
+    </div>
+    <div class="hlist" id="hlist"></div>
+    <button class="lmbtn" id="lmbtn" onclick="loadMoreH()">আরো টিপস দেখুন ↓</button>
+  </div>
+</div>
+
+<!-- ══ ZAKAT ══ -->
+<div class="page" id="page-zakat">
+  <div class="phdr"><div class="phi">⚖️</div><h2>যাকাত ক্যালকুলেটর</h2><p>আপনার বার্ষিক যাকাত হিসাব করুন — সহজ ধাপে ধাপে</p></div>
+  <div class="zwrap">
+    <div class="nisab-banner"><div class="nbi">🪙</div><div class="nbinfo"><h3>নিসাব মান ২০২৬ (বাংলাদেশ)</h3><p>সোনার নিসাব: ৮৫ গ্রাম | রুপার নিসাব: ৫৯৫ গ্রাম</p><p>আনুমানিক নিসাব: <span class="nv" id="nisabV">৳ ৭,৫০,০০০</span></p></div></div>
+    <!-- Assets -->
+    <div class="zsec">
+      <div class="zst"><span>💰</span> সম্পদের হিসাব (BDT)</div>
+      <div class="frow"><div class="flbl">নগদ অর্থ (বাড়ি + ব্যাংক)</div><input type="number" class="finp" id="z1" placeholder="০" min="0"><div class="fhint">ব্যাংক ব্যালেন্স সহ সব নগদ</div></div>
+      <div class="frow"><div class="flbl">সোনা/রুপার মূল্য</div><input type="number" class="finp" id="z2" placeholder="০" min="0"><div class="fhint">বর্তমান বাজার মূল্যে</div></div>
+      <div class="frow"><div class="flbl">ব্যবসায়িক পণ্য / স্টক</div><input type="number" class="finp" id="z3" placeholder="০" min="0"><div class="fhint">ব্যবসার মালামালের মূল্য</div></div>
+      <div class="frow"><div class="flbl">পাওনা অর্থ (Receivables)</div><input type="number" class="finp" id="z4" placeholder="০" min="0"><div class="fhint">অন্যের কাছে আপনার পাওনা</div></div>
+    </div>
+    <!-- Deductions -->
+    <div class="zsec">
+      <div class="zst ded"><span>➖</span> বাদযোগ্য (Deductions)</div>
+      <div class="frow"><div class="flbl">ঋণ / দেনা</div><input type="number" class="finp" id="z5" placeholder="০" min="0"><div class="fhint">অন্যকে দেওয়া ঋণের পরিমাণ</div></div>
+      <div class="frow"><div class="flbl">তাৎক্ষণিক বিল / খরচ</div><input type="number" class="finp" id="z6" placeholder="০" min="0"><div class="fhint">বাড়ি ভাড়া, ইউটিলিটি বিল</div></div>
+    </div>
+    <button class="zcbtn" onclick="calcZ()">⚖️ যাকাত হিসাব করুন</button>
+    <button class="zrbtn" onclick="resetZ()">পুনরায় শুরু করুন</button>
+    <div class="zres" id="zres">
+      <div class="zrl">আপনার প্রদেয় যাকাত</div>
+      <div class="zamt">৳ <span id="zamt">০</span></div>
+      <div class="znote">নিট সম্পদের ২.৫% (বার্ষিক)</div>
+      <div class="bklist" id="zbk"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ━━ DISTRICTS ━━
+const DIST=[
+  {bn:'ঢাকা',en:'Dhaka',lat:23.8103,lon:90.4125},{bn:'চট্টগ্রাম',en:'Chittagong',lat:22.3569,lon:91.7832},
+  {bn:'সিলেট',en:'Sylhet',lat:24.8949,lon:91.8687},{bn:'রাজশাহী',en:'Rajshahi',lat:24.3745,lon:88.6042},
+  {bn:'খুলনা',en:'Khulna',lat:22.8456,lon:89.5403},{bn:'বরিশাল',en:'Barisal',lat:22.7010,lon:90.3535},
+  {bn:'রংপুর',en:'Rangpur',lat:25.7439,lon:89.2752},{bn:'ময়মনসিংহ',en:'Mymensingh',lat:24.7471,lon:90.4203},
+  {bn:'কুমিল্লা',en:'Comilla',lat:23.4607,lon:91.1809},{bn:'নারায়ণগঞ্জ',en:'Narayanganj',lat:23.6238,lon:90.4998},
+  {bn:'গাজীপুর',en:'Gazipur',lat:23.9999,lon:90.4203},{bn:'টাঙ্গাইল',en:'Tangail',lat:24.2512,lon:89.9167},
+  {bn:'ফরিদপুর',en:'Faridpur',lat:23.6070,lon:89.8429},{bn:'মাদারীপুর',en:'Madaripur',lat:23.1614,lon:90.1989},
+  {bn:'মুন্সীগঞ্জ',en:'Munshiganj',lat:23.5422,lon:90.5289},{bn:'রাজবাড়ী',en:'Rajbari',lat:23.7577,lon:89.6441},
+  {bn:'শরীয়তপুর',en:'Shariatpur',lat:23.2223,lon:90.3485},{bn:'কিশোরগঞ্জ',en:'Kishoreganj',lat:24.4449,lon:90.7765},
+  {bn:'নরসিংদী',en:'Narsingdi',lat:23.9322,lon:90.7153},{bn:'মানিকগঞ্জ',en:'Manikganj',lat:23.8634,lon:90.0082},
+  {bn:'নোয়াখালী',en:'Noakhali',lat:22.8696,lon:91.0994},{bn:'ফেনী',en:'Feni',lat:23.0159,lon:91.3976},
+  {bn:'লক্ষ্মীপুর',en:'Lakshmipur',lat:22.9425,lon:90.8412},{bn:'চাঁদপুর',en:'Chandpur',lat:23.2333,lon:90.6667},
+  {bn:'ব্রাহ্মণবাড়িয়া',en:'Brahmanbaria',lat:23.9571,lon:91.1115},{bn:'কক্সবাজার',en:"Cox's Bazar",lat:21.4272,lon:92.0058},
+  {bn:'বান্দরবান',en:'Bandarban',lat:22.1953,lon:92.2184},{bn:'রাঙামাটি',en:'Rangamati',lat:22.6521,lon:92.1735},
+  {bn:'খাগড়াছড়ি',en:'Khagrachhari',lat:23.1193,lon:91.9847},{bn:'বগুড়া',en:'Bogura',lat:24.8465,lon:89.3776},
+  {bn:'নাটোর',en:'Natore',lat:24.4199,lon:88.9948},{bn:'পাবনা',en:'Pabna',lat:24.0064,lon:89.2372},
+  {bn:'সিরাজগঞ্জ',en:'Sirajganj',lat:24.4534,lon:89.7089},{bn:'চাঁপাইনবাবগঞ্জ',en:'Chapainawabganj',lat:24.5965,lon:88.2765},
+  {bn:'নওগাঁ',en:'Naogaon',lat:24.8131,lon:88.9314},{bn:'জয়পুরহাট',en:'Joypurhat',lat:25.1018,lon:89.0197},
+  {bn:'দিনাজপুর',en:'Dinajpur',lat:25.6279,lon:88.6338},{bn:'ঠাকুরগাঁও',en:'Thakurgaon',lat:26.0336,lon:88.4616},
+  {bn:'পঞ্চগড়',en:'Panchagarh',lat:26.3411,lon:88.5541},{bn:'নীলফামারী',en:'Nilphamari',lat:25.9317,lon:88.8565},
+  {bn:'লালমনিরহাট',en:'Lalmonirhat',lat:25.9923,lon:89.2847},{bn:'কুড়িগ্রাম',en:'Kurigram',lat:25.8057,lon:89.6390},
+  {bn:'গাইবান্ধা',en:'Gaibandha',lat:25.3288,lon:89.5285},{bn:'জামালপুর',en:'Jamalpur',lat:24.9375,lon:89.9371},
+  {bn:'শেরপুর',en:'Sherpur',lat:25.0204,lon:90.0152},{bn:'নেত্রকোণা',en:'Netrokona',lat:24.8827,lon:90.7273},
+  {bn:'সুনামগঞ্জ',en:'Sunamganj',lat:25.0658,lon:91.3950},{bn:'হবিগঞ্জ',en:'Habiganj',lat:24.3745,lon:91.4156},
+  {bn:'মৌলভীবাজার',en:'Moulvibazar',lat:24.4829,lon:91.7774},{bn:'যশোর',en:'Jashore',lat:23.1667,lon:89.2167},
+  {bn:'নড়াইল',en:'Narail',lat:23.1717,lon:89.5122},{bn:'মাগুরা',en:'Magura',lat:23.4870,lon:89.4196},
+  {bn:'ঝিনাইদহ',en:'Jhenaidah',lat:23.5448,lon:89.1527},{bn:'মেহেরপুর',en:'Meherpur',lat:23.7621,lon:88.6318},
+  {bn:'চুয়াডাঙ্গা',en:'Chuadanga',lat:23.6401,lon:88.8415},{bn:'কুষ্টিয়া',en:'Kushtia',lat:23.9010,lon:89.1230},
+  {bn:'বাগেরহাট',en:'Bagerhat',lat:22.6602,lon:89.7854},{bn:'সাতক্ষীরা',en:'Satkhira',lat:22.7185,lon:89.0705},
+  {bn:'পিরোজপুর',en:'Pirojpur',lat:22.5841,lon:89.9653},{bn:'ঝালকাঠি',en:'Jhalokati',lat:22.6409,lon:90.1983},
+  {bn:'ভোলা',en:'Bhola',lat:22.6856,lon:90.6482},{bn:'পটুয়াখালী',en:'Patuakhali',lat:22.3596,lon:90.3298},
+  {bn:'বরগুনা',en:'Barguna',lat:22.1530,lon:90.1268},
+];
+
+// ━━ DU'A DATA ━━
+const DUAS=[
+  {cat:'iftar',title:"ইফতারের দু'আ",arabic:'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ',translit:'আল্লাহুম্মা লাকা সুমতু ওয়া আলা রিযকিকা আফতারতু',meaning:'হে আল্লাহ! আমি তোমারই সন্তুষ্টির জন্য রোজা রেখেছি এবং তোমারই দেয়া রিযিক দিয়ে ইফতার করছি।'},
+  {cat:'iftar',title:"ইফতারের পরের দু'আ",arabic:'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ',translit:'যাহাবায্ যামাউ ওয়াবতাল্লাতিল উরুকু ওয়াসাবাতাল আজরু ইনশাআল্লাহ',meaning:'পিপাসা দূর হয়ে গেল, শিরাসমূহ সিক্ত হলো এবং আল্লাহর ইচ্ছায় প্রতিদান নিশ্চিত হলো।'},
+  {cat:'sehri',title:'সেহরির নিয়ত',arabic:'نَوَيْتُ أَنْ أَصُومَ غَدًا مِنْ شَهْرِ رَمَضَانَ الْمُبَارَكِ فَرْضًا لَكَ يَا اللَّهُ فَتَقَبَّلْ مِنِّي',translit:'নাওয়াইতু আন আসুমা গাদান মিন শাহরি রামাদানাল মুবারাকি ফারদান লাকা ইয়া আল্লাহু ফাতাকাব্বাল মিন্নি',meaning:'হে আল্লাহ! আমি আগামীকাল পবিত্র রমজান মাসের ফরজ রোজা রাখার নিয়ত করছি। তুমি আমার পক্ষ থেকে কবুল করো।'},
+  {cat:'taraweeh',title:'তারাবির দু\'আ (প্রতি ৪ রাকাত পর)',arabic:'سُبْحَانَ ذِي الْمُلْكِ وَالْمَلَكُوتِ سُبْحَانَ ذِي الْعِزَّةِ وَالْعَظَمَةِ وَالْهَيْبَةِ وَالْقُدْرَةِ وَالْكِبْرِيَاءِ وَالْجَبَرُوتِ',translit:'সুবহানা যিল মুলকি ওয়াল মালাকুতি সুবহানা যিল ইযযাতি ওয়াল আযামাতি ওয়াল হাইবাতি ওয়াল কুদরাতি ওয়াল কিবরিয়াই ওয়াল জাবারুত',meaning:'পবিত্র তিনি যিনি রাজত্ব ও সার্বভৌমত্বের মালিক; পবিত্র তিনি যিনি ইজ্জত, মহত্ত্ব, প্রতাপ, ক্ষমতা, শ্রেষ্ঠত্ব ও মহাশক্তির অধিকারী।'},
+  {cat:'qadr',title:'লাইলাতুল কদরের দু\'আ',arabic:'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',translit:'আল্লাহুম্মা ইন্নাকা আফুউন তুহিব্বুল আফওয়া ফা\'ফু আন্নি',meaning:'হে আল্লাহ! নিশ্চয়ই তুমি ক্ষমাশীল, তুমি ক্ষমা করতে ভালোবাসো। অতএব আমাকে ক্ষমা করো।'},
+  {cat:'qadr',title:'লাইলাতুল কদরের রাতের আমল',arabic:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ',translit:'আল্লাহুম্মা ইন্নি আসআলুকাল আফওয়া ওয়াল আফিয়াতা ফিদ্দুনইয়া ওয়াল আখিরাহ',meaning:'হে আল্লাহ! আমি তোমার কাছে দুনিয়া ও আখেরাতে ক্ষমা এবং সুস্থতা চাই।'},
+  {cat:'general',title:'সকালের আযকার',arabic:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',translit:'আসবাহনা ওয়া আসবাহাল মুলকু লিল্লাহি ওয়াল হামদু লিল্লাহ, লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু',meaning:'আমরা সকালে উপনীত হলাম এবং সমস্ত রাজত্ব আল্লাহরই। সকল প্রশংসা আল্লাহর। আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি একক, তাঁর কোনো অংশীদার নেই।'},
+  {cat:'general',title:'রাতের আযকার',arabic:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',translit:'আমসাইনা ওয়া আমসাল মুলকু লিল্লাহি ওয়াল হামদু লিল্লাহ, লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু',meaning:'আমরা সন্ধ্যায় উপনীত হলাম এবং সমস্ত রাজত্ব আল্লাহরই। সকল প্রশংসা আল্লাহর। আল্লাহ ছাড়া কোনো ইলাহ নেই।'},
+  {cat:'general',title:"রোজাদারের জন্য দু'আ",arabic:'اللَّهُمَّ إِنِّي لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ',translit:'আল্লাহুম্মা ইন্নি লাকা সুমতু ওয়াবিকা আমানতু ওয়া আলাইকা তাওয়াক্কালতু ওয়া আলা রিযকিকা আফতারতু',meaning:'হে আল্লাহ! আমি তোমার জন্যই রোজা রেখেছি, তোমার প্রতি ঈমান এনেছি, তোমার উপর ভরসা করেছি এবং তোমার দেওয়া রিযিক দিয়ে ইফতার করেছি।'},
+];
+const DCAT={iftar:'🌅 ইফতার',sehri:'🌙 সেহরি',taraweeh:'🕌 তারাবি',qadr:'✨ লাইলাতুল কদর',general:'🤲 সাধারণ'};
+
+// ━━ HADITHS ━━
+const HDS=[
+  {a:'مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ',b:'যে ব্যক্তি ঈমান ও সওয়াবের আশায় রমজানের রোজা পালন করে, তার অতীতের গুনাহ ক্ষমা করে দেওয়া হয়।',r:'বুখারী ও মুসলিম'},
+  {a:'إِذَا جَاءَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ وَغُلِّقَتْ أَبْوَابُ النَّارِ وَصُفِّدَتِ الشَّيَاطِينُ',b:'রমজান মাস এলে জান্নাতের দরজাসমূহ খুলে দেওয়া হয়, জাহান্নামের দরজাসমূহ বন্ধ করে দেওয়া হয় এবং শয়তানকে শিকলে বেঁধে দেওয়া হয়।',r:'বুখারী ও মুসলিম'},
+  {a:'الصَّوْمُ جُنَّةٌ وَإِذَا كَانَ يَوْمُ صَوْمِ أَحَدِكُمْ فَلَا يَرْفُثْ وَلَا يَصْخَبْ',b:'রোজা একটি ঢাল। তোমাদের কেউ যেদিন রোজা রাখে সেদিন সে যেন অশ্লীল কথা না বলে এবং চিৎকার না করে।',r:'বুখারী'},
+  {a:'لِلصَّائِمِ فَرْحَتَانِ فَرْحَةٌ عِنْدَ فِطْرِهِ وَفَرْحَةٌ عِنْدَ لِقَاءِ رَبِّهِ',b:'রোজাদারের জন্য দুটি আনন্দ রয়েছে: একটি ইফতারের সময় এবং অন্যটি তার রবের সাথে সাক্ষাতের সময়।',r:'বুখারী ও মুসলিম'},
+  {a:'عَلَيْكُمْ بِالسَّحُورِ فَإِنَّ فِي السَّحُورِ بَرَكَةً',b:'তোমরা সেহরি খাও, কারণ সেহরিতে বরকত রয়েছে।',r:'বুখারী ও মুসলিম'},
+  {a:'لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ',b:'মানুষ যতদিন ইফতার তাড়াতাড়ি করবে ততদিন তারা কল্যাণের মধ্যে থাকবে।',r:'বুখারী ও মুসলিম'},
+  {a:'رُبَّ صَائِمٍ حَظُّهُ مِنْ صِيَامِهِ الجُوعُ وَالعَطَشُ',b:'বহু রোজাদার আছে যার রোজার বিনিময়ে ক্ষুধা ও তৃষ্ণা ছাড়া আর কিছুই পায় না।',r:'ইবনে মাজাহ'},
+];
+
+// ━━ SUNNAHS ━━
+const SNS=[
+  {i:'🌴',t:'বেজোড় সংখ্যায় খেজুর দিয়ে ইফতার করুন — রাসূলুল্লাহ ﷺ সাধারণত তিনটি খেজুর দিয়ে ইফতার করতেন।',s:'খেজুর না থাকলে পানি দিয়ে ইফতার করুন।'},
+  {i:'💧',t:'খেজুর না পেলে পানির চুমুক দিয়ে ইফতার শুরু করুন — এটি রাসূলুল্লাহ ﷺ এর সুন্নাহ।',s:'পরিষ্কার ও বিশুদ্ধ পানি ব্যবহার করুন।'},
+  {i:'⏰',t:'সেহরি যতটা সম্ভব দেরিতে খান — শেষ মুহূর্তে সেহরি খাওয়ায় বরকত রয়েছে।',s:'ফজরের আজানের ঠিক আগ পর্যন্ত সেহরি খাওয়া যায়।'},
+  {i:'🌅',t:'সূর্যাস্তের সাথে সাথেই দ্রুত ইফতার করুন — ইফতার তাড়াতাড়ি করা সুন্নাহ।',s:'দেরি না করে মাগরিবের আজানের পরপরই ইফতার করুন।'},
+  {i:'🤲',t:"ইফতারের পূর্বে দু'আ করুন — এই সময়ের দু'আ কবুল হয়।",s:'«اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ»'},
+  {i:'🕌',t:'তারাবির নামাজ আদায় করুন — রমজানে রাতের ইবাদতের বিশেষ ফজিলত রয়েছে।',s:'জামাতের সাথে তারাবি পড়া উত্তম।'},
+  {i:'📖',t:'প্রতিদিন কুরআন তিলাওয়াত করুন — রমজান কুরআনের মাস।',s:'জিবরাইল আ. রমজানে রাসূলুল্লাহ ﷺ এর সাথে কুরআন পুনরাবৃত্তি করতেন।'},
+];
+
+// ━━ HEALTH TIPS (full 200 from JSON) ━━
+const HT=[
+  {id:1,tip:'সেহরিতে পর্যাপ্ত পানি পান করুন।',c:'sehri'},
+  {id:2,tip:'সেহরিতে জটিল শর্করা যেমন ওটস বা লাল আটা রুটি খান।',c:'sehri'},
+  {id:3,tip:'ইফতারে খেজুর দিয়ে রোজা ভাঙা ভালো।',c:'iftar'},
+  {id:4,tip:'ইফতারে অতিরিক্ত ভাজাপোড়া এড়িয়ে চলুন।',c:'iftar'},
+  {id:5,tip:'সারা রাতে ধীরে ধীরে পর্যাপ্ত পানি পান করুন।',c:'general'},
+  {id:6,tip:'সেহরি কখনোই বাদ দেবেন না।',c:'sehri'},
+  {id:7,tip:'প্রোটিনসমৃদ্ধ খাবার সেহরিতে রাখুন।',c:'sehri'},
+  {id:8,tip:'ইফতারে ফলমূল অন্তর্ভুক্ত করুন।',c:'iftar'},
+  {id:9,tip:'চিনিযুক্ত পানীয় কম পান করুন।',c:'general'},
+  {id:10,tip:'অতিরিক্ত লবণযুক্ত খাবার এড়িয়ে চলুন।',c:'general'},
+  {id:11,tip:'হালকা ব্যায়াম ইফতারের পর করতে পারেন।',c:'iftar'},
+  {id:12,tip:'ঘুমের সময় ঠিক রাখুন।',c:'general'},
+  {id:13,tip:'সেহরিতে ডিম খাওয়া উপকারী।',c:'sehri'},
+  {id:14,tip:'ইফতারের পর অতিরিক্ত খাবেন না।',c:'iftar'},
+  {id:15,tip:'সবজি বেশি করে খান।',c:'general'},
+  {id:16,tip:'তেল কম ব্যবহার করুন।',c:'general'},
+  {id:17,tip:'পানি পানকে অগ্রাধিকার দিন।',c:'general'},
+  {id:18,tip:'ইফতারে স্যুপ খেতে পারেন।',c:'iftar'},
+  {id:19,tip:'ক্যাফেইন কম গ্রহণ করুন।',c:'general'},
+  {id:20,tip:'ডিহাইড্রেশন এড়াতে সতর্ক থাকুন।',c:'general'},
+  {id:21,tip:'সেহরিতে দুধ বা দই রাখতে পারেন।',c:'sehri'},
+  {id:22,tip:'ভরপেট খেয়ে সাথে সাথে ঘুমাবেন না।',c:'general'},
+  {id:23,tip:'রাতে হালকা হাঁটাহাঁটি করুন।',c:'general'},
+  {id:24,tip:'ফাইবারসমৃদ্ধ খাবার বেছে নিন।',c:'general'},
+  {id:25,tip:'ইফতারে অতিরিক্ত মিষ্টি খাবেন না।',c:'iftar'},
+  {id:26,tip:'লেবু পানি পান করতে পারেন।',c:'general'},
+  {id:27,tip:'বাহিরের অস্বাস্থ্যকর খাবার এড়িয়ে চলুন।',c:'general'},
+  {id:28,tip:'ঘরে তৈরি স্বাস্থ্যকর খাবার খান।',c:'general'},
+  {id:29,tip:'ধূমপান থেকে বিরত থাকুন।',c:'general'},
+  {id:30,tip:'রক্তচাপ থাকলে নিয়মিত পর্যবেক্ষণ করুন।',c:'general'},
+  {id:31,tip:'ডায়াবেটিস থাকলে চিকিৎসকের পরামর্শ নিন।',c:'general'},
+  {id:32,tip:'গরমে বাইরে কাজ কম করুন।',c:'general'},
+  {id:33,tip:'সেহরিতে কলা খেতে পারেন।',c:'sehri'},
+  {id:34,tip:'বাদাম পরিমিত পরিমাণে খান।',c:'sehri'},
+  {id:35,tip:'ইফতারে পানি ধীরে পান করুন।',c:'iftar'},
+  {id:36,tip:'অতিরিক্ত মশলাযুক্ত খাবার কমান।',c:'general'},
+  {id:37,tip:'পর্যাপ্ত বিশ্রাম নিন।',c:'general'},
+  {id:38,tip:'সেহরিতে ভাতের পরিমাণ নিয়ন্ত্রণ করুন।',c:'sehri'},
+  {id:39,tip:'ইফতারের সময় ধীরে ধীরে খান।',c:'iftar'},
+  {id:40,tip:'অল্প অল্প করে খাবার ভাগ করুন।',c:'general'},
+  {id:41,tip:'শরীরের ওজন নিয়ন্ত্রণে রাখুন।',c:'general'},
+  {id:42,tip:'গ্যাসের সমস্যা এড়াতে হালকা খাবার খান।',c:'general'},
+  {id:43,tip:'চিকেন বা মাছ গ্রিল করে খান।',c:'general'},
+  {id:44,tip:'সফট ড্রিংকস এড়িয়ে চলুন।',c:'general'},
+  {id:45,tip:'তাজা ফলের রস পান করুন।',c:'general'},
+  {id:46,tip:'ইফতারে ছোলা খেতে পারেন।',c:'iftar'},
+  {id:47,tip:'অতিরিক্ত লাল মাংস কমান।',c:'general'},
+  {id:48,tip:'দৈনিক ফল অন্তর্ভুক্ত করুন।',c:'general'},
+  {id:49,tip:'ডিহাইড্রেশন লক্ষণ দেখলে বিশ্রাম নিন।',c:'general'},
+  {id:50,tip:'খাবারে ভারসাম্য বজায় রাখুন।',c:'general'},
+  {id:51,tip:'সেহরিতে সবজি রাখুন।',c:'sehri'},
+  {id:52,tip:'ইফতারে বেশি তেলযুক্ত পেঁয়াজু কমান।',c:'iftar'},
+  {id:53,tip:'খাবার ভালোভাবে চিবিয়ে খান।',c:'general'},
+  {id:54,tip:'শরীরের পানিশূন্যতা বুঝতে প্রস্রাবের রঙ লক্ষ্য করুন।',c:'general'},
+  {id:55,tip:'পানি পানকে অভ্যাসে পরিণত করুন।',c:'general'},
+  {id:56,tip:'অতিরিক্ত চা পান করবেন না।',c:'general'},
+  {id:57,tip:'শরীর দুর্বল লাগলে বিশ্রাম নিন।',c:'general'},
+  {id:58,tip:'প্রতিদিন নির্দিষ্ট সময়ে ঘুমান।',c:'general'},
+  {id:59,tip:'সেহরিতে চর্বিযুক্ত খাবার কমান।',c:'sehri'},
+  {id:60,tip:'ইফতারের পর ফল খান।',c:'iftar'},
+  {id:61,tip:'সুষম খাদ্য গ্রহণ করুন।',c:'general'},
+  {id:62,tip:'অতিরিক্ত চিনি কমান।',c:'general'},
+  {id:63,tip:'হজমে সহায়ক খাবার খান।',c:'general'},
+  {id:64,tip:'দই হজমে সাহায্য করে।',c:'general'},
+  {id:65,tip:'সেহরিতে শাকসবজি রাখুন।',c:'sehri'},
+  {id:66,tip:'ইফতারে অতিরিক্ত লবণ এড়ান।',c:'iftar'},
+  {id:67,tip:'শরীরের শক্তি ধরে রাখতে কার্বোহাইড্রেট খান।',c:'general'},
+  {id:68,tip:'খালি পেটে ভারী খাবার এড়িয়ে চলুন।',c:'iftar'},
+  {id:69,tip:'রাতে পর্যাপ্ত ঘুম নিশ্চিত করুন।',c:'general'},
+  {id:70,tip:'পানি বোতল সাথে রাখুন।',c:'general'},
+  {id:71,tip:'সেহরিতে বাদাম দুধ খেতে পারেন।',c:'sehri'},
+  {id:72,tip:'ভাজা খাবারের বদলে সেদ্ধ বেছে নিন।',c:'general'},
+  {id:73,tip:'পানির সাথে ইলেকট্রোলাইট যুক্ত করতে পারেন।',c:'general'},
+  {id:74,tip:'শরীরচর্চা সীমিত রাখুন।',c:'general'},
+  {id:75,tip:'ইফতারে অতিরিক্ত খাওয়া বন্ধ করুন।',c:'iftar'},
+  {id:76,tip:'সেহরিতে অতিরিক্ত মিষ্টি খাবেন না।',c:'sehri'},
+  {id:77,tip:'বুকজ্বালা হলে চিকিৎসকের পরামর্শ নিন।',c:'general'},
+  {id:78,tip:'শরীর ঠান্ডা রাখতে হালকা পোশাক পরুন।',c:'general'},
+  {id:79,tip:'গরমে ছায়াযুক্ত স্থানে থাকুন।',c:'general'},
+  {id:80,tip:'ইফতারে বেশি পানি পান করুন।',c:'iftar'},
+  {id:81,tip:'পুষ্টিকর খাবার অগ্রাধিকার দিন।',c:'general'},
+  {id:82,tip:'রাতে অতিরিক্ত ভারী খাবেন না।',c:'general'},
+  {id:83,tip:'সেহরিতে ওটস ভালো পছন্দ।',c:'sehri'},
+  {id:84,tip:'ইফতারে সালাদ রাখুন।',c:'iftar'},
+  {id:85,tip:'শরীরের ক্লান্তি উপেক্ষা করবেন না।',c:'general'},
+  {id:86,tip:'ডায়েট ব্যালান্স রাখুন।',c:'general'},
+  {id:87,tip:'খাবারে প্রোটিন নিশ্চিত করুন।',c:'general'},
+  {id:88,tip:'পানি ধীরে ধীরে পান করুন।',c:'general'},
+  {id:89,tip:'অতিরিক্ত কফি এড়িয়ে চলুন।',c:'general'},
+  {id:90,tip:'সেহরিতে ফল খেতে পারেন।',c:'sehri'},
+  {id:91,tip:'ইফতারে খেজুরের পর পানি পান করুন।',c:'iftar'},
+  {id:92,tip:'অতিরিক্ত লবণ শরীর শুকিয়ে দেয়।',c:'general'},
+  {id:93,tip:'হালকা ব্যায়াম উপকারী।',c:'general'},
+  {id:94,tip:'শরীরের সংকেত শুনুন।',c:'general'},
+  {id:95,tip:'অসুস্থ হলে রোজা রাখার আগে পরামর্শ নিন।',c:'general'},
+  {id:96,tip:'খাবারের পরপরই শুয়ে পড়বেন না।',c:'general'},
+  {id:97,tip:'তাজা খাবার খান।',c:'general'},
+  {id:98,tip:'ফ্রাইড খাবার কমান।',c:'general'},
+  {id:99,tip:'পানি ছাড়া অন্য পানীয় কমান।',c:'general'},
+  {id:100,tip:'হজমের জন্য সময় দিন।',c:'general'},
+  {id:101,tip:'সেহরিতে ডাল রাখতে পারেন।',c:'sehri'},
+  {id:102,tip:'ইফতারে অতিরিক্ত ভাত খাবেন না।',c:'iftar'},
+  {id:103,tip:'শরীর হাইড্রেটেড রাখুন।',c:'general'},
+  {id:104,tip:'লেবু ও মধু পানি পান করতে পারেন।',c:'general'},
+  {id:105,tip:'অতিরিক্ত মশলা কমান।',c:'general'},
+  {id:106,tip:'প্রতিদিন ফল পরিবর্তন করুন।',c:'general'},
+  {id:107,tip:'সুষম খাদ্য পরিকল্পনা করুন।',c:'general'},
+  {id:108,tip:'গ্যাস্ট্রিক সমস্যা এড়াতে নিয়মিত খান।',c:'general'},
+  {id:109,tip:'সেহরিতে অতিরিক্ত ঝাল খাবেন না।',c:'sehri'},
+  {id:110,tip:'ইফতারে ধীরে খাবেন।',c:'iftar'},
+  {id:111,tip:'পানি পানের সময় ভাগ করুন।',c:'general'},
+  {id:112,tip:'খাবারের গুণগত মান দেখুন।',c:'general'},
+  {id:113,tip:'বেশি সময় রোদে থাকবেন না।',c:'general'},
+  {id:114,tip:'পুষ্টিকর স্ন্যাকস বেছে নিন।',c:'general'},
+  {id:115,tip:'অতিরিক্ত মিষ্টি পানীয় এড়ান।',c:'general'},
+  {id:116,tip:'খাবারের পর হাঁটুন।',c:'general'},
+  {id:117,tip:'শরীরের ওজন নজরে রাখুন।',c:'general'},
+  {id:118,tip:'সেহরিতে পর্যাপ্ত ক্যালরি নিন।',c:'sehri'},
+  {id:119,tip:'ইফতারে অতিরিক্ত তেল নয়।',c:'iftar'},
+  {id:120,tip:'ফাইবারসমৃদ্ধ শস্য খান।',c:'general'},
+  {id:121,tip:'সেহরিতে পানি বেশি পান করুন।',c:'sehri'},
+  {id:122,tip:'ইফতারে ঠান্ডা পানীয় সীমিত করুন।',c:'iftar'},
+  {id:123,tip:'রাতে নিরবচ্ছিন্ন ঘুমান।',c:'general'},
+  {id:124,tip:'খাবারে বৈচিত্র্য আনুন।',c:'general'},
+  {id:125,tip:'পুষ্টি ঘাটতি এড়াতে সচেতন থাকুন।',c:'general'},
+  {id:126,tip:'সেহরিতে পনির খেতে পারেন।',c:'sehri'},
+  {id:127,tip:'ইফতারে ফলের সালাদ রাখুন।',c:'iftar'},
+  {id:128,tip:'অতিরিক্ত লবণ তৃষ্ণা বাড়ায়।',c:'general'},
+  {id:129,tip:'শরীরচর্চা হালকা রাখুন।',c:'general'},
+  {id:130,tip:'খাবারে সুষমতা বজায় রাখুন।',c:'general'},
+  {id:131,tip:'রাতে অতিরিক্ত মিষ্টি খাবেন না।',c:'general'},
+  {id:132,tip:'সেহরিতে ধীরে ধীরে খান।',c:'sehri'},
+  {id:133,tip:'ইফতারে অতিরিক্ত প্রক্রিয়াজাত খাবার এড়ান।',c:'iftar'},
+  {id:134,tip:'পানি ছাড়া অন্য কৃত্রিম পানীয় কমান।',c:'general'},
+  {id:135,tip:'হালকা গরম পানি পান করতে পারেন।',c:'general'},
+  {id:136,tip:'সেহরিতে ফাইবার বাড়ান।',c:'sehri'},
+  {id:137,tip:'ইফতারে প্রোটিন যোগ করুন।',c:'iftar'},
+  {id:138,tip:'অতিরিক্ত চর্বি এড়িয়ে চলুন।',c:'general'},
+  {id:139,tip:'শরীরের ক্লান্তি কমাতে বিশ্রাম নিন।',c:'general'},
+  {id:140,tip:'গরমে মাথা ঢেকে রাখুন।',c:'general'},
+  {id:141,tip:'সেহরিতে শসা খেতে পারেন।',c:'sehri'},
+  {id:142,tip:'ইফতারে ধীরে পানি পান করুন।',c:'iftar'},
+  {id:143,tip:'অতিরিক্ত চা-কফি কমান।',c:'general'},
+  {id:144,tip:'খাবারে সবুজ শাক রাখুন।',c:'general'},
+  {id:145,tip:'রাতে পর্যাপ্ত পানি পান নিশ্চিত করুন।',c:'general'},
+  {id:146,tip:'সেহরিতে শক্তিদায়ক খাবার নিন।',c:'sehri'},
+  {id:147,tip:'ইফতারে অতিরিক্ত ঝাল এড়ান।',c:'iftar'},
+  {id:148,tip:'পানি পান ভুলবেন না।',c:'general'},
+  {id:149,tip:'খাবারের সময় নিয়ম মেনে চলুন।',c:'general'},
+  {id:150,tip:'অসুস্থ হলে বিশ্রাম নিন।',c:'general'},
+  {id:161,tip:'সেহরিতে লাল আটা রুটি ভালো।',c:'sehri'},
+  {id:162,tip:'ইফতারে ডাল স্যুপ রাখতে পারেন।',c:'iftar'},
+  {id:165,tip:'সেহরিতে কলা ও দুধ খান।',c:'sehri'},
+  {id:171,tip:'ইফতারে ফল দিয়ে শুরু করুন।',c:'iftar'},
+  {id:183,tip:'সেহরিতে দই উপকারী।',c:'sehri'},
+  {id:192,tip:'ইফতারে পানি আগে পান করুন।',c:'iftar'},
+  {id:200,tip:'ইফতার থেকে সেহরি পর্যন্ত নিয়মিত হাইড্রেটেড থাকুন।',c:'general'},
+];
+
+// ━━ HELPERS ━━
+const BN={'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+const bn=s=>String(s).replace(/[0-9]/g,d=>BN[d]);
+const pad=n=>String(n).padStart(2,'0');
+function fmt12(ts){const[h,m]=ts.split(':').map(Number);return`${pad(h%12||12)}:${pad(m)} ${h>=12?'PM':'AM'}`}
+function todayStr(){const d=new Date();return`${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`}
+function dateStr(off){const d=new Date();d.setDate(d.getDate()+off);return`${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`}
+function dayName(off){const d=new Date();d.setDate(d.getDate()+off);return['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'][d.getDay()]}
+function bnDate(d){const M=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];return`${bn(d.getDate())} ${M[d.getMonth()]}, ${bn(d.getFullYear())}`}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)}
+function dayIdx(){return Math.floor((new Date()-(new Date(new Date().getFullYear(),0,0)))/86400000)}
+
+// ━━ ROUTING ━━
+let selectedDistrict = null;
+const DISTRICT_PAGES = new Set(['dashboard','dua','health','zakat']);
+
+function go(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo(0,0);
+
+  const inDistrict = DISTRICT_PAGES.has(name) && selectedDistrict !== null;
+
+  // Toggle navbars
+  document.getElementById('topnav').style.display = inDistrict ? 'none' : 'flex';
+  document.getElementById('district-subnav').style.display = inDistrict ? 'flex' : 'none';
+
+  // Highlight active tab in district subnav
+  if(inDistrict){
+    document.querySelectorAll('.snav-tab').forEach(b=>{
+      b.classList.toggle('active', b.dataset.page === name);
+    });
+  }
+
+  if(name==='dua') renderDuas('all');
+  if(name==='health'){hPage=0;renderH(hCurF,false);}
+  if(name==='home'){
+    selectedDistrict = null;
+    if(ctTimer){clearInterval(ctTimer);ctTimer=null;}
+  }
+}
+
+// ━━ PRAYER TIMES ━━
+let ctTimer=null;
+async function fetchPT(d,ds){
+  try{const r=await fetch(`https://api.aladhan.com/v1/timings/${ds}?latitude=${d.lat}&longitude=${d.lon}&method=1`);const j=await r.json();if(j.code===200)return{sehri:j.data.timings.Fajr,iftar:j.data.timings.Maghrib}}catch(e){}
+  return null;
+}
+function parseSecs(ts){const[h,m]=ts.split(':').map(Number);return h*3600+m*60}
+function updateCT(sehri,iftar){
+  const n=new Date(),ns=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  const ss=parseSecs(sehri),is=parseSecs(iftar);
+  let tgt,lbl,cls,pt;
+  if(ns<ss){tgt=ss;lbl='সেহরি শেষ হওয়ার আগে বাকি';cls='sl';pt='রোজার নিয়ত করুন'}
+  else if(ns<is){tgt=is;lbl='ইফতার পর্যন্ত বাকি';cls='il';pt='ইফতারের অপেক্ষায়'}
+  else{tgt=86400+ss;lbl='পরের সেহরি পর্যন্ত বাকি';cls='sl';pt='ইফতার সম্পন্ন — মাগরিব পড়ুন'}
+  const d=Math.max(0,tgt-ns);
+  document.getElementById('cdH').textContent=bn(pad(Math.floor(d/3600)));
+  document.getElementById('cdM').textContent=bn(pad(Math.floor((d%3600)/60)));
+  document.getElementById('cdS').textContent=bn(pad(d%60));
+  document.getElementById('ctlbl').textContent=lbl;document.getElementById('ctlbl').className='ctlbl '+cls;
+  document.getElementById('bdg').className='badge '+(cls==='il'?'ib':'sb');
+  document.getElementById('btxt').textContent=pt;
+}
+
+async function openDistrict(dist){
+  selectedDistrict = dist;
+  go('dashboard');
+  // Update district name in subnav
+  document.getElementById('snavDistName').textContent = dist.bn + ' জেলা';
+  document.getElementById('ld').classList.remove('gone');
+  document.getElementById('dtitle').textContent=dist.bn+' জেলা';
+  document.getElementById('ddate').textContent=bnDate(new Date());
+  let pt=await fetchPT(dist,todayStr());
+  if(!pt)pt={sehri:'05:08',iftar:'18:05'};
+  document.getElementById('sehriT').textContent=fmt12(pt.sehri);
+  document.getElementById('iftarT').textContent=fmt12(pt.iftar);
+  if(ctTimer)clearInterval(ctTimer);
+  updateCT(pt.sehri,pt.iftar);
+  ctTimer=setInterval(()=>updateCT(pt.sehri,pt.iftar),1000);
+  // health tip
+  document.getElementById('dashHT').textContent=HT[dayIdx()%HT.length].tip;
+  // hadith
+  curHIdx=dayIdx()%HDS.length;renderH2();
+  // sunnah
+  const sn=SNS[dayIdx()%SNS.length];
+  document.getElementById('snIco').textContent=sn.i;
+  document.getElementById('snTxt').textContent=sn.t;
+  document.getElementById('snSub').textContent=sn.s;
+  // weekly
+  await buildWeek(dist);
+  document.getElementById('ld').classList.add('gone');
+}
+
+async function buildWeek(dist){
+  const g=document.getElementById('wgrid');g.innerHTML='';
+  const res=await Promise.all([0,1,2,3,4,5,6].map(i=>fetchPT(dist,dateStr(i)).catch(()=>null)));
+  res.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='wd'+(i===0?' today':'');
+    let iS='—',sS='—';
+    if(t){const[ih,im]=t.iftar.split(':').map(Number);const[sh,sm]=t.sehri.split(':').map(Number);iS=`${bn(ih%12||12)}:${bn(pad(im))}`;sS=`${bn(sh%12||12)}:${bn(pad(sm))}`;}
+    d.innerHTML=`<div class="wdn">${dayName(i)}</div><div class="wi">🌅${iS}</div><div class="ws">🌙${sS}</div>`;
+    g.appendChild(d);
+  });
+}
+
+// ━━ HADITH NAV ━━
+let curHIdx=0;
+function renderH2(){
+  const h=HDS[curHIdx];
+  document.getElementById('hArb').textContent=h.a;
+  document.getElementById('hBn').textContent=h.b;
+  document.getElementById('hRef').textContent=h.r;
+  document.getElementById('hCtr').textContent=`${bn(curHIdx+1)} / ${bn(HDS.length)}`;
+}
+function nextH(){curHIdx=(curHIdx+1)%HDS.length;renderH2()}
+function prevH(){curHIdx=(curHIdx-1+HDS.length)%HDS.length;renderH2()}
+
+// ━━ DU'A ━━
+// Global map: dua card index → transliteration text (avoids inline string escaping issues)
+const _duaTextMap = {};
+
+function renderDuas(cat){
+  const cc=document.getElementById('duaCats');cc.innerHTML='';
+  const ab=document.createElement('button');ab.className='cbtn'+(cat==='all'?' on':'');ab.textContent="সব দু'আ";ab.onclick=()=>renderDuas('all');cc.appendChild(ab);
+  Object.entries(DCAT).forEach(([k,v])=>{const b=document.createElement('button');b.className='cbtn'+(cat===k?' on':'');b.textContent=v;b.onclick=()=>renderDuas(k);cc.appendChild(b);});
+  const list=document.getElementById('duaList');list.innerHTML='';
+  const filtered=cat==='all'?DUAS:DUAS.filter(d=>d.cat===cat);
+  filtered.forEach((dua, idx)=>{
+    // Store transliteration by index so onclick can safely retrieve it
+    _duaTextMap[idx] = dua.translit;
+    const c=document.createElement('div');c.className='dcard';
+    c.innerHTML=`
+      <div class="dtitle">✦ ${escHtml(dua.title)} <span class="dcattag">${DCAT[dua.cat]}</span></div>
+      <div class="darb">${dua.arabic}</div>
+      <div class="dtrans">🔤 ${escHtml(dua.translit)}</div>
+      <div class="dmean">📖 ${escHtml(dua.meaning)}</div>
+      <button class="playbtn" data-dua-idx="${idx}">▶ উচ্চারণ শুনুন</button>`;
+    // Attach event listener directly — no inline onclick, no escaping issues
+    const btn = c.querySelector('.playbtn');
+    btn.addEventListener('click', () => playTTS(btn, _duaTextMap[idx]));
+    list.appendChild(c);
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function playTTS(btn, txt){
+  if(!('speechSynthesis' in window)){
+    toast('আপনার ব্রাউজার TTS সাপোর্ট করে না');
+    return;
+  }
+  // If already playing this button, cancel
+  if(btn.dataset.playing === '1'){
+    speechSynthesis.cancel();
+    btn.dataset.playing = '0';
+    btn.textContent = '▶ উচ্চারণ শুনুন';
+    return;
+  }
+  speechSynthesis.cancel();
+  // Reset any other playing buttons
+  document.querySelectorAll('.playbtn[data-playing="1"]').forEach(b=>{
+    b.dataset.playing='0'; b.textContent='▶ উচ্চারণ শুনুন';
+  });
+  const u = new SpeechSynthesisUtterance(txt);
+  // Try Bangla voice; fallback to default
+  const voices = speechSynthesis.getVoices();
+  const bnVoice = voices.find(v => v.lang.startsWith('bn')) || voices.find(v => v.lang.startsWith('hi')) || null;
+  if(bnVoice) u.voice = bnVoice;
+  u.lang = 'bn-BD';
+  u.rate = 0.75;
+  u.pitch = 1;
+  btn.textContent = '⏸ থামাতে ক্লিক করুন';
+  btn.dataset.playing = '1';
+  u.onend = u.onerror = () => {
+    btn.dataset.playing = '0';
+    btn.textContent = '▶ উচ্চারণ শুনুন';
+  };
+  speechSynthesis.speak(u);
+}
+
+// ━━ HEALTH ━━
+let hPage=0,hCurF='all';
+const PG=15;
+function hfilter(f,btn){hCurF=f;hPage=0;document.querySelectorAll('#hfilt .cbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderH(f,false)}
+function filteredH(f){return f==='all'?HT:HT.filter(h=>h.c===f)}
+function renderH(f,append){
+  const list=document.getElementById('hlist');
+  if(!append)list.innerHTML='';
+  filteredH(f).slice(hPage*PG,(hPage+1)*PG).forEach(h=>{
+    const d=document.createElement('div');d.className='hi';
+    const tl=h.c==='sehri'?'🌙 সেহরি':h.c==='iftar'?'🌅 ইফতার':'💧 সাধারণ';
+    d.innerHTML=`<div class="hinum">${bn(h.id)}</div><div><div class="hitxt">${h.tip}</div><div class="hitags"><span class="htag ${h.c}">${tl}</span></div></div>`;
+    list.appendChild(d);
+  });
+  document.getElementById('lmbtn').style.display=(hPage+1)*PG<filteredH(f).length?'block':'none';
+}
+function loadMoreH(){hPage++;renderH(hCurF,true)}
+
+// ━━ ZAKAT ━━
+const NISAB=750000;
+function gv(id){return parseFloat(document.getElementById(id).value)||0}
+function calcZ(){
+  const a=gv('z1')+gv('z2')+gv('z3')+gv('z4');
+  const dd=gv('z5')+gv('z6');
+  const net=a-dd;
+  const el=document.getElementById('zres');el.classList.add('on');
+  if(net<NISAB){
+    document.getElementById('zamt').textContent=bn('০');
+    document.getElementById('zbk').innerHTML=`<p style="color:var(--rose);text-align:center;padding:14px 0;font-family:'Noto Serif Bengali',serif">আপনার নিট সম্পদ নিসাব সীমার নিচে। এই বছর যাকাত ফরজ নয়।</p>`;
+    return;
+  }
+  const z=Math.round(net*0.025);
+  document.getElementById('zamt').textContent=bn(z.toLocaleString());
+  document.getElementById('zbk').innerHTML=`
+    <div class="bkrow"><span class="bkl">নগদ অর্থ</span><span class="bkv">৳ ${bn(Math.round(gv('z1')).toLocaleString())}</span></div>
+    <div class="bkrow"><span class="bkl">সোনা/রুপা</span><span class="bkv">৳ ${bn(Math.round(gv('z2')).toLocaleString())}</span></div>
+    <div class="bkrow"><span class="bkl">ব্যবসায়িক পণ্য</span><span class="bkv">৳ ${bn(Math.round(gv('z3')).toLocaleString())}</span></div>
+    <div class="bkrow"><span class="bkl">পাওনা অর্থ</span><span class="bkv">৳ ${bn(Math.round(gv('z4')).toLocaleString())}</span></div>
+    <div class="bkrow ded"><span class="bkl">(-) ঋণ / দেনা</span><span class="bkv">৳ ${bn(Math.round(gv('z5')).toLocaleString())}</span></div>
+    <div class="bkrow ded"><span class="bkl">(-) তাৎক্ষণিক বিল</span><span class="bkv">৳ ${bn(Math.round(gv('z6')).toLocaleString())}</span></div>
+    <div class="bkrow tot"><span class="bkl">মোট নিট সম্পদ</span><span class="bkv">৳ ${bn(Math.round(net).toLocaleString())}</span></div>
+    <div class="bkrow tot"><span class="bkl">✦ যাকাত (২.৫%)</span><span class="bkv">৳ ${bn(z.toLocaleString())}</span></div>`;
+  toast('যাকাত হিসাব সম্পন্ন ✓');
+}
+function resetZ(){['z1','z2','z3','z4','z5','z6'].forEach(id=>document.getElementById(id).value='');document.getElementById('zres').classList.remove('on')}
+
+// ━━ DISTRICT GRID ━━
+function buildGrid(f=''){
+  const g=document.getElementById('dg');g.querySelectorAll('.dc').forEach(e=>e.remove());
+  document.getElementById('nores').classList.remove('on');
+  const filtered=DIST.filter(d=>f===''||d.bn.includes(f)||d.en.toLowerCase().includes(f.toLowerCase()));
+  if(!filtered.length){document.getElementById('nores').classList.add('on');return}
+  filtered.forEach((d,i)=>{
+    const c=document.createElement('div');c.className='dc';c.style.animationDelay=`${i*.017}s`;
+    c.innerHTML=`<div class="dbn">${d.bn}</div><div class="den">${d.en}</div>`;
+    c.onclick=()=>openDistrict(d);g.appendChild(c);
+  });
+}
+
+// ━━ STARS ━━
+function mkStars(){const sf=document.getElementById('sf');for(let i=0;i<120;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+.5,op=Math.random()*.5+.1,dur=Math.random()*4+2;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--o:${op};--d:${dur}s;`;sf.appendChild(s);}}
+
+// ━━ INIT ━━
+document.addEventListener('DOMContentLoaded',()=>{
+  mkStars();buildGrid();
+  document.getElementById('nisabV').textContent=`৳ ${bn(NISAB.toLocaleString())}`;
+  setTimeout(()=>document.getElementById('ld').classList.add('gone'),650);
+  document.getElementById('searchInput').addEventListener('input',e=>buildGrid(e.target.value.trim()));
+  // init health page silently
+  renderH('all',false);
+});
+</script>
+</body>
+</html>
