@@ -220,7 +220,21 @@ body{font-family:'Noto Sans Bengali',sans-serif;background:var(--night);color:va
 
 @media(max-width:480px){.tgrid{grid-template-columns:1fr}.sncard{flex-direction:column}}
 
-/* ── DISTRICT SUBNAV ── */
+/* ── HADITH EXPLORER ── */
+.he-count{font-size:.78rem;color:var(--text-muted);margin-bottom:14px;text-align:center}
+.he-loading{text-align:center;padding:48px 20px;color:var(--text-muted)}
+.he-spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+.he-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:14px;transition:border-color .2s}
+.he-card:hover{border-color:var(--gold)}
+.he-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.he-book{font-size:.72rem;background:var(--gold-glow);border:1px solid var(--border);border-radius:50px;padding:3px 11px;color:var(--gold);font-family:'Noto Sans Bengali',sans-serif}
+.he-num{font-size:.72rem;background:var(--emerald-dim);border:1px solid rgba(46,204,113,.2);border-radius:50px;padding:3px 11px;color:var(--emerald)}
+.he-sec{font-size:.72rem;background:var(--blue-dim);border:1px solid rgba(91,156,246,.2);border-radius:50px;padding:3px 11px;color:var(--blue)}
+.he-ara{font-family:'Amiri',serif;font-size:1.3rem;color:var(--gold-light);text-align:right;direction:rtl;line-height:2.1;padding:13px 15px;background:rgba(0,0,0,.2);border-radius:9px;border-right:3px solid var(--gold);margin-bottom:12px}
+.he-ben{font-family:'Noto Serif Bengali',serif;font-size:.93rem;line-height:1.85;color:var(--text);padding:10px 13px;background:rgba(255,255,255,.03);border-radius:8px}
+/* API badge */
+.api-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(46,204,113,.06);border:1px solid rgba(46,204,113,.2);border-radius:50px;padding:7px 14px;font-size:.73rem;color:var(--emerald);margin-bottom:16px}
+.api-dot{width:7px;height:7px;background:var(--emerald);border-radius:50%;animation:pd 1.5s ease infinite;flex-shrink:0}
 .district-subnav{
   background:rgba(10,15,26,0.96);
   backdrop-filter:blur(16px);
@@ -312,6 +326,7 @@ body{font-family:'Noto Sans Bengali',sans-serif;background:var(--night);color:va
   <div class="nav-logo" onclick="go('home')">☽ রমজান ২০২৬</div>
   <div class="nav-links">
     <button class="nbtn" onclick="go('dua')"><span>🤲</span><span class="nl">দু'আ</span></button>
+    <button class="nbtn" data-page="hadith" onclick="go('hadith')"><span>📖</span><span class="snav-lbl">হাদিস</span></button>
     <button class="nbtn" onclick="go('health')"><span>🥗</span><span class="nl">স্বাস্থ্য</span></button>
     <button class="nbtn" onclick="go('zakat')"><span>⚖️</span><span class="nl">যাকাত</span></button>
   </div>
@@ -325,6 +340,7 @@ body{font-family:'Noto Sans Bengali',sans-serif;background:var(--night);color:va
   </div>
   <div class="snav-tabs">
     <button class="snav-tab" data-page="dashboard" onclick="go('dashboard')"><span>🕐</span><span class="snav-lbl">সময়সূচি</span></button>
+    <button class="snav-tab" data-page="hadith" onclick="go('hadith')"><span>📖</span><span class="snav-lbl">হাদিস</span></button>
     <button class="snav-tab" data-page="dua" onclick="go('dua')"><span>🤲</span><span class="snav-lbl">দু'আ</span></button>
     <button class="snav-tab" data-page="health" onclick="go('health')"><span>🥗</span><span class="snav-lbl">স্বাস্থ্য</span></button>
     <button class="snav-tab" data-page="zakat" onclick="go('zakat')"><span>⚖️</span><span class="snav-lbl">যাকাত</span></button>
@@ -392,6 +408,40 @@ body{font-family:'Noto Sans Bengali',sans-serif;background:var(--night);color:va
       <div class="slbl" style="color:var(--gold)">✦ সাপ্তাহিক সময়সূচি</div>
       <div class="wgrid" id="wgrid"></div>
     </div>
+  </div>
+</div>
+
+<!-- ══ HADITH EXPLORER ══ -->
+<div class="page" id="page-hadith">
+  <div class="phdr"><div class="phi">📖</div><h2>হাদিস অন্বেষণ</h2><p>সহীহ হাদিস গ্রন্থ থেকে রমজান বিষয়ক হাদিস — আরবি ও বাংলায়</p></div>
+  <div class="pbody">
+    <!-- Book selector -->
+    <div style="margin-bottom:12px">
+      <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">গ্রন্থ নির্বাচন করুন</div>
+      <div class="cats" id="heBookBtns">
+        <button class="cbtn he-book-btn on" onclick="heSelectBook('bukhari',this)">সহীহ বুখারী</button>
+        <button class="cbtn he-book-btn" onclick="heSelectBook('muslim',this)">সহীহ মুসলিম</button>
+        <button class="cbtn he-book-btn" onclick="heSelectBook('ibnmajah',this)">ইবনে মাজাহ</button>
+        <button class="cbtn he-book-btn" onclick="heSelectBook('tirmidhi',this)">জামে তিরমিযী</button>
+        <button class="cbtn he-book-btn" onclick="heSelectBook('abudawud',this)">আবু দাউদ</button>
+      </div>
+    </div>
+    <!-- Section selector -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">অধ্যায় নির্বাচন</div>
+      <div class="cats">
+        <button class="cbtn he-sec-btn on" onclick="heSelectSection('fasting',this)">🌙 রোজার অধ্যায়</button>
+        <button class="cbtn he-sec-btn" onclick="heSelectSection('taraweeh',this)">🕌 তারাবি অধ্যায়</button>
+      </div>
+    </div>
+    <!-- API badge -->
+    <div class="api-badge">
+      <span class="api-dot"></span>
+      <span>আপনার দিন এবং মনকে শান্ত করুন, বেশি বেশি ইবাদত করুন </span>
+    </div>
+    <div class="he-count" id="heCount"></div>
+    <div id="heList"></div>
+    <button class="lmbtn" id="heLdMore" style="display:none" onclick="heLoadMore()">আরো হাদিস দেখুন ↓</button>
   </div>
 </div>
 
@@ -498,16 +548,206 @@ const DUAS=[
 ];
 const DCAT={iftar:'🌅 ইফতার',sehri:'🌙 সেহরি',taraweeh:'🕌 তারাবি',qadr:'✨ লাইলাতুল কদর',general:'🤲 সাধারণ'};
 
-// ━━ HADITHS ━━
-const HDS=[
-  {a:'مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ',b:'যে ব্যক্তি ঈমান ও সওয়াবের আশায় রমজানের রোজা পালন করে, তার অতীতের গুনাহ ক্ষমা করে দেওয়া হয়।',r:'বুখারী ও মুসলিম'},
-  {a:'إِذَا جَاءَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ وَغُلِّقَتْ أَبْوَابُ النَّارِ وَصُفِّدَتِ الشَّيَاطِينُ',b:'রমজান মাস এলে জান্নাতের দরজাসমূহ খুলে দেওয়া হয়, জাহান্নামের দরজাসমূহ বন্ধ করে দেওয়া হয় এবং শয়তানকে শিকলে বেঁধে দেওয়া হয়।',r:'বুখারী ও মুসলিম'},
-  {a:'الصَّوْمُ جُنَّةٌ وَإِذَا كَانَ يَوْمُ صَوْمِ أَحَدِكُمْ فَلَا يَرْفُثْ وَلَا يَصْخَبْ',b:'রোজা একটি ঢাল। তোমাদের কেউ যেদিন রোজা রাখে সেদিন সে যেন অশ্লীল কথা না বলে এবং চিৎকার না করে।',r:'বুখারী'},
-  {a:'لِلصَّائِمِ فَرْحَتَانِ فَرْحَةٌ عِنْدَ فِطْرِهِ وَفَرْحَةٌ عِنْدَ لِقَاءِ رَبِّهِ',b:'রোজাদারের জন্য দুটি আনন্দ রয়েছে: একটি ইফতারের সময় এবং অন্যটি তার রবের সাথে সাক্ষাতের সময়।',r:'বুখারী ও মুসলিম'},
-  {a:'عَلَيْكُمْ بِالسَّحُورِ فَإِنَّ فِي السَّحُورِ بَرَكَةً',b:'তোমরা সেহরি খাও, কারণ সেহরিতে বরকত রয়েছে।',r:'বুখারী ও মুসলিম'},
-  {a:'لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ',b:'মানুষ যতদিন ইফতার তাড়াতাড়ি করবে ততদিন তারা কল্যাণের মধ্যে থাকবে।',r:'বুখারী ও মুসলিম'},
-  {a:'رُبَّ صَائِمٍ حَظُّهُ مِنْ صِيَامِهِ الجُوعُ وَالعَطَشُ',b:'বহু রোজাদার আছে যার রোজার বিনিময়ে ক্ষুধা ও তৃষ্ণা ছাড়া আর কিছুই পায় না।',r:'ইবনে মাজাহ'},
+// ━━ HADITH API (fawazahmed0/hadith-api via jsDelivr CDN) ━━
+// URL pattern: https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/{edition}.min.json
+// Single hadith: https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/{edition}/{num}.min.json
+// Section: https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/{edition}/sections/{n}.min.json
+// Response shape: { metadata:{name,sections:{...}}, hadiths:[{hadithnumber, text}] }
+
+const CDN = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
+
+const HADITH_BOOKS = {
+  bukhari:  { label:'সহীহ বুখারী',   ara:'ara-bukhari1', ben:'ben-bukhari',  fastingSection:30, taraweehSection:31 },
+  muslim:   { label:'সহীহ মুসলিম',   ara:'ara-muslim',   ben:'ben-muslim',   fastingSection:13, taraweehSection:6  },
+  ibnmajah: { label:'সুনান ইবনে মাজাহ', ara:'ara-ibnmajah',ben:'ben-ibnmajah', fastingSection:7,  taraweehSection:5  },
+  tirmidhi: { label:'জামে তিরমিযী', ara:'ara-tirmidhi',  ben:'ben-tirmidhi', fastingSection:8,  taraweehSection:3  },
+  abudawud: { label:'সুনান আবু দাউদ',ara:'ara-abudawud',  ben:'ben-abudawud', fastingSection:8,  taraweehSection:5  },
+};
+
+// In-memory cache so we don't re-fetch on every navigation
+const _hadithCache = {};
+
+async function fetchHadithSection(edition, section) {
+  const key = `${edition}/sections/${section}`;
+  if (_hadithCache[key]) return _hadithCache[key];
+  try {
+    const r = await fetch(`${CDN}/${edition}/sections/${section}.min.json`);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    _hadithCache[key] = j.hadiths || [];
+    return _hadithCache[key];
+  } catch(e) { return []; }
+}
+
+async function fetchSingleHadith(edition, num) {
+  const key = `${edition}/${num}`;
+  if (_hadithCache[key]) return _hadithCache[key];
+  try {
+    const r = await fetch(`${CDN}/${edition}/${num}.min.json`);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const h = j.hadiths?.[0] || null;
+    if (h) _hadithCache[key] = h;
+    return h;
+  } catch(e) { return null; }
+}
+
+// State for dashboard hadith widget
+let dashHadiths = [];      // merged [{hadithnumber, ara, ben, book}]
+let dashHIdx = 0;
+
+// Load fasting-section hadiths from Bukhari (Arabic + Bengali in parallel)
+async function loadDashboardHadiths() {
+  const book = HADITH_BOOKS.bukhari;
+  setHadithLoading(true);
+  try {
+    const [araList, benList] = await Promise.all([
+      fetchHadithSection(book.ara, book.fastingSection),
+      fetchHadithSection(book.ben, book.fastingSection),
+    ]);
+    // Build paired map by hadithnumber
+    const araMap = {};
+    araList.forEach(h => araMap[h.hadithnumber] = h.text);
+    // Filter to hadiths that have both Arabic and Bengali
+    dashHadiths = benList
+      .filter(h => araMap[h.hadithnumber] && h.text && h.text.trim().length > 10)
+      .map(h => ({ num: h.hadithnumber, ara: araMap[h.hadithnumber], ben: h.text, book:'সহীহ বুখারী' }));
+    if (dashHadiths.length === 0) throw new Error('empty');
+  } catch(e) {
+    // Fallback to curated static data
+    dashHadiths = FALLBACK_HDS;
+  }
+  // Start at day-of-year index mod total
+  dashHIdx = dayIdx() % dashHadiths.length;
+  setHadithLoading(false);
+  renderDashHadith();
+}
+
+function setHadithLoading(on) {
+  document.getElementById('hArb').textContent = on ? '...' : '';
+  document.getElementById('hBn').textContent  = on ? 'হাদিস লোড হচ্ছে...' : '';
+  document.getElementById('hRef').textContent  = '';
+  document.getElementById('hCtr').textContent  = '— / —';
+}
+
+function renderDashHadith() {
+  if (!dashHadiths.length) return;
+  const h = dashHadiths[dashHIdx];
+  document.getElementById('hArb').textContent = h.ara;
+  document.getElementById('hBn').textContent  = h.ben;
+  document.getElementById('hRef').textContent = `${h.book} — হাদিস নং ${bn(h.num)}`;
+  document.getElementById('hCtr').textContent = `${bn(dashHIdx+1)} / ${bn(dashHadiths.length)}`;
+}
+
+function nextH() { dashHIdx = (dashHIdx+1) % dashHadiths.length; renderDashHadith(); }
+function prevH() { dashHIdx = (dashHIdx-1+dashHadiths.length) % dashHadiths.length; renderDashHadith(); }
+
+// Fallback static hadiths shown if API is unreachable
+const FALLBACK_HDS = [
+  {num:1,ara:'مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ',ben:'যে ব্যক্তি ঈমান ও সওয়াবের আশায় রমজানের রোজা পালন করে, তার অতীতের গুনাহ ক্ষমা করে দেওয়া হয়।',book:'সহীহ বুখারী'},
+  {num:2,ara:'إِذَا جَاءَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ وَغُلِّقَتْ أَبْوَابُ النَّارِ وَصُفِّدَتِ الشَّيَاطِينُ',ben:'রমজান মাস এলে জান্নাতের দরজাসমূহ খুলে দেওয়া হয়, জাহান্নামের দরজাসমূহ বন্ধ করে দেওয়া হয় এবং শয়তানকে শিকলে বেঁধে দেওয়া হয়।',book:'সহীহ বুখারী'},
+  {num:3,ara:'الصَّوْمُ جُنَّةٌ وَإِذَا كَانَ يَوْمُ صَوْمِ أَحَدِكُمْ فَلَا يَرْفُثْ وَلَا يَصْخَبْ',ben:'রোজা একটি ঢাল। রোজার দিন অশ্লীল ও মন্দ কথা বলা থেকে বিরত থাকতে হবে।',book:'সহীহ বুখারী'},
+  {num:4,ara:'لِلصَّائِمِ فَرْحَتَانِ فَرْحَةٌ عِنْدَ فِطْرِهِ وَفَرْحَةٌ عِنْدَ لِقَاءِ رَبِّهِ',ben:'রোজাদারের জন্য দুটি আনন্দ: একটি ইফতারের সময়, অন্যটি তার রবের সাথে সাক্ষাতের সময়।',book:'সহীহ বুখারী'},
+  {num:5,ara:'عَلَيْكُمْ بِالسَّحُورِ فَإِنَّ فِي السَّحُورِ بَرَكَةً',ben:'তোমরা সেহরি খাও, কারণ সেহরিতে বরকত রয়েছে।',book:'সহীহ বুখারী'},
+  {num:6,ara:'لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ',ben:'মানুষ যতদিন ইফতার তাড়াতাড়ি করবে ততদিন কল্যাণের মধ্যে থাকবে।',book:'সহীহ বুখারী'},
+  {num:7,ara:'رُبَّ صَائِمٍ حَظُّهُ مِنْ صِيَامِهِ الجُوعُ وَالعَطَشُ',ben:'বহু রোজাদার আছে যার রোজার বিনিময়ে ক্ষুধা ও তৃষ্ণা ছাড়া আর কিছুই পায় না।',book:'ইবনে মাজাহ'},
 ];
+
+// ━━ HADITH EXPLORER (full page) ━━
+// State
+let heBook = 'bukhari';
+let heSection = 'fasting'; // 'fasting' | 'taraweeh'
+let hePage = 0;
+const HE_PAGE_SIZE = 10;
+let heItems = []; // [{num, ara, ben}]
+let heLoading = false;
+
+async function loadHadithExplorer() {
+  if (heLoading) return;
+  heLoading = true;
+  const book = HADITH_BOOKS[heBook];
+  const secNum = heSection === 'fasting' ? book.fastingSection : book.taraweehSection;
+  renderHELoading();
+  try {
+    const [araList, benList] = await Promise.all([
+      fetchHadithSection(book.ara, secNum),
+      fetchHadithSection(book.ben, secNum),
+    ]);
+    const araMap = {};
+    araList.forEach(h => araMap[h.hadithnumber] = h.text);
+    heItems = benList
+      .filter(h => araMap[h.hadithnumber] && h.text && h.text.trim().length > 10)
+      .map(h => ({ num: h.hadithnumber, ara: araMap[h.hadithnumber], ben: h.text }));
+    hePage = 0;
+  } catch(e) {
+    heItems = [];
+  }
+  heLoading = false;
+  renderHEList(false);
+}
+
+function renderHELoading() {
+  document.getElementById('heList').innerHTML = `
+    <div class="he-loading">
+      <div class="he-spinner"></div>
+      <p>হাদিস লোড হচ্ছে...</p>
+    </div>`;
+  document.getElementById('heLdMore').style.display = 'none';
+}
+
+function renderHEList(append) {
+  const list = document.getElementById('heList');
+  const bookLabel = HADITH_BOOKS[heBook].label;
+  const secLabel = heSection === 'fasting' ? 'রোজা' : 'তারাবি';
+
+  if (!append) {
+    list.innerHTML = '';
+    if (heItems.length === 0) {
+      list.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px">কোনো হাদিস পাওয়া যায়নি।</p>`;
+      document.getElementById('heLdMore').style.display = 'none';
+      return;
+    }
+  }
+
+  const slice = heItems.slice(hePage * HE_PAGE_SIZE, (hePage+1) * HE_PAGE_SIZE);
+  slice.forEach(h => {
+    const card = document.createElement('div');
+    card.className = 'he-card';
+    card.innerHTML = `
+      <div class="he-meta">
+        <span class="he-book">${bookLabel}</span>
+        <span class="he-num">হাদিস নং ${bn(h.num)}</span>
+        <span class="he-sec">${secLabel}</span>
+      </div>
+      <div class="he-ara">${escHtml(h.ara)}</div>
+      <div class="he-ben">${escHtml(h.ben)}</div>`;
+    list.appendChild(card);
+  });
+
+  const hasMore = (hePage+1) * HE_PAGE_SIZE < heItems.length;
+  document.getElementById('heLdMore').style.display = hasMore ? 'block' : 'none';
+  document.getElementById('heCount').textContent =
+    `মোট ${bn(heItems.length)}টি হাদিস পাওয়া গেছে`;
+}
+
+function heSelectBook(bookKey, btn) {
+  heBook = bookKey;
+  document.querySelectorAll('.he-book-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  loadHadithExplorer();
+}
+
+function heSelectSection(secKey, btn) {
+  heSection = secKey;
+  document.querySelectorAll('.he-sec-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  loadHadithExplorer();
+}
+
+function heLoadMore() {
+  hePage++;
+  renderHEList(true);
+}
 
 // ━━ SUNNAHS ━━
 const SNS=[
@@ -695,7 +935,7 @@ function dayIdx(){return Math.floor((new Date()-(new Date(new Date().getFullYear
 
 // ━━ ROUTING ━━
 let selectedDistrict = null;
-const DISTRICT_PAGES = new Set(['dashboard','dua','health','zakat']);
+const DISTRICT_PAGES = new Set(['dashboard','hadith','dua','health','zakat']);
 
 function go(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -716,6 +956,7 @@ function go(name){
   }
 
   if(name==='dua') renderDuas('all');
+  if(name==='hadith') loadHadithExplorer();
   if(name==='health'){hPage=0;renderH(hCurF,false);}
   if(name==='home'){
     selectedDistrict = null;
@@ -764,7 +1005,7 @@ async function openDistrict(dist){
   // health tip
   document.getElementById('dashHT').textContent=HT[dayIdx()%HT.length].tip;
   // hadith
-  curHIdx=dayIdx()%HDS.length;renderH2();
+  loadDashboardHadiths();
   // sunnah
   const sn=SNS[dayIdx()%SNS.length];
   document.getElementById('snIco').textContent=sn.i;
@@ -788,17 +1029,6 @@ async function buildWeek(dist){
 }
 
 // ━━ HADITH NAV ━━
-let curHIdx=0;
-function renderH2(){
-  const h=HDS[curHIdx];
-  document.getElementById('hArb').textContent=h.a;
-  document.getElementById('hBn').textContent=h.b;
-  document.getElementById('hRef').textContent=h.r;
-  document.getElementById('hCtr').textContent=`${bn(curHIdx+1)} / ${bn(HDS.length)}`;
-}
-function nextH(){curHIdx=(curHIdx+1)%HDS.length;renderH2()}
-function prevH(){curHIdx=(curHIdx-1+HDS.length)%HDS.length;renderH2()}
-
 // ━━ DU'A ━━
 // Global map: dua card index → transliteration text (avoids inline string escaping issues)
 const _duaTextMap = {};
